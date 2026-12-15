@@ -16,6 +16,8 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
+  chmodSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -68,6 +70,8 @@ for (const path of git(src, ["ls-files", "-z"]).split("\0").filter(Boolean)) {
   }
   const text = adjust(path, toOldBrand(bytes.toString("utf8"), path));
   writeFileSync(join(dst, target), text);
+  // Keep the executable bit (bin/ scripts).
+  chmodSync(join(dst, target), statSync(join(src, path)).mode);
 }
 
 // The new name is a different length: tables and wrapped lines move.
