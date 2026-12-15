@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.repository == 'Resolvena/resolvena-wordpress' && vars.MIRROR_REPO != ''
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
