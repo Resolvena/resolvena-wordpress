@@ -1,0 +1,140 @@
+/* Settings → Resolvena. WordPress's own admin styles do the work; this only
+   shapes the connection card and keeps the rows readable in both directions. */
+
+.resolvena-wrap {
+	max-width: 760px;
+}
+
+.resolvena-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.resolvena-mark {
+	display: inline-block;
+	width: 28px;
+	height: 28px;
+	flex: none;
+}
+
+.resolvena-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	padding: 20px 24px;
+	margin: 16px 0 28px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.resolvena-card h2 {
+	margin: 0 0 8px;
+	font-size: 17px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.resolvena-card > p,
+.resolvena-card-body > p {
+	font-size: 14px;
+	line-height: 1.7;
+	max-width: 62ch;
+	margin: 0 0 12px;
+}
+
+.resolvena-card--connect {
+	border-color: #0e7c86;
+}
+
+.resolvena-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 14px 0 6px !important;
+}
+
+.resolvena-facts {
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.resolvena-facts li {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0 0 6px;
+	line-height: 1.6;
+}
+
+.resolvena-dot {
+	flex: none;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	margin-top: 0.55em;
+	background: #c3c4c7;
+}
+
+.resolvena-card h2 .resolvena-dot {
+	margin-top: 0;
+}
+
+.resolvena-dot--on {
+	background: #00a32a;
+}
+
+.resolvena-dot--off {
+	background: #d63638;
+}
+
+.resolvena-link-danger {
+	color: #b32d2e;
+	text-decoration: none;
+	margin-inline-start: 6px;
+}
+
+.resolvena-link-danger:hover {
+	color: #d63638;
+	text-decoration: underline;
+}
+
+.resolvena-radio {
+	display: inline-flex;
+	align-items: center;
+	margin-inline-end: 18px;
+	margin-bottom: 4px;
+}
+
+.resolvena-advanced {
+	margin-top: 24px;
+	border-top: 1px solid #dcdcde;
+	padding-top: 12px;
+}
+
+.resolvena-advanced summary {
+	cursor: pointer;
+	font-size: 1.3em;
+	font-weight: 600;
+	margin: 8px 0;
+}
+
+.resolvena-notice p {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+
+.resolvena-notice-dismiss {
+	color: #646970;
+	text-decoration: none;
+}
+
+/* The key and the secret are Latin whatever the site's language. */
+.resolvena-form input.code {
+	font-family: Consolas, Monaco, monospace;
+	text-align: left;
+}

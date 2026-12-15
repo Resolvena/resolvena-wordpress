@@ -1,0 +1,81 @@
+name: Mirror
+
+# Keeps a copy of this repository in the previous brand's organization, in
+# that brand: after every push to main (and every v* tag),
+# scripts/mirror-old-brand.mjs turns this commit's files into the copy's and
+# the result goes to the copy's main as one commit; then every tagged version
+# in the copy's CHANGELOG.md gets a tag and a release there
+# (scripts/mirror-releases.mjs), which Packagist follows for the old package
+# name. Issues and PRs stay here.
+#
+# Setup, once:
+#   1. Turn GitHub Actions off in the mirror, so CI does not run twice.
+#   2. Add a deploy key with write access to the mirror; store its private key
+#      here as the secret MIRROR_DEPLOY_KEY.
+#   3. Set the repository variable MIRROR_REPO to the mirror's owner/name.
+#   4. For tags and releases in the mirror: a fine-grained token for the
+#      mirror only, with Contents read and write, as the secret MIRROR_TOKEN.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    if: github.repository == 'Resolvena/resolvena-wordpress' && vars.MIRROR_REPO != ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get install -y --no-install-recommends gettext
+
+      - name: Clone ${{ vars.MIRROR_REPO }}
+        run: |
+          install -m 600 /dev/null ~/key
+          printf '%s\n' "$MIRROR_DEPLOY_KEY" > ~/key
+          export GIT_SSH_COMMAND="ssh -i $HOME/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          echo "GIT_SSH_COMMAND=$GIT_SSH_COMMAND" >> "$GITHUB_ENV"
+          git clone --quiet "git@github.com:${MIRROR_REPO}.git" "$RUNNER_TEMP/mirror"
+          git -C "$RUNNER_TEMP/mirror" checkout -B main
+        env:
+          MIRROR_DEPLOY_KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
+          MIRROR_REPO: ${{ vars.MIRROR_REPO }}
+
+      - name: Sync and push
+        run: |
+          subject="$(node scripts/mirror-old-brand.mjs . "$RUNNER_TEMP/mirror")"
+          cd "$RUNNER_TEMP/mirror"
+          # The compiled translations, from the copy's own .po files.
+          for po in languages/*.po; do msgfmt -o "${po%.po}.mo" "$po"; done
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to sync."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "$subject" -m "Sync of ${GITHUB_SHA::7}."
+          git push origin main
+
+      - name: Releases in ${{ vars.MIRROR_REPO }}
+        if: env.GH_TOKEN != ''
+        run: |
+          (cd "$RUNNER_TEMP/mirror" && bin/build-zip.sh)
+          node scripts/mirror-releases.mjs "$RUNNER_TEMP/mirror"
+        env:
+          GH_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          GH_REPO: ${{ vars.MIRROR_REPO }}
