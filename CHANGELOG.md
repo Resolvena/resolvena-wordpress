@@ -9,6 +9,7 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 ### Fixed
 
 - Array alignment in the WooCommerce store-failure redirect, so `composer lint` (phpcs) passes. No change to how the messenger or connection works.
+- `readme.txt` Tested up to WordPress 7.2, matching the current WordPress.org version Plugin Check requires.
 
 ## [0.1.0] — 2026-09-12
 
