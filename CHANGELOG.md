@@ -4,6 +4,12 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-12-19
+
+### Fixed
+
+- Array alignment in the WooCommerce store-failure redirect, so `composer lint` (phpcs) passes. No change to how the messenger or connection works.
+
 ## [0.1.0] — 2026-09-12
 
 ### Added
@@ -15,5 +21,6 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 - `GET /wp-json/resolvena/v1/status` for resolvena's install check.
 - Persian translation of the settings screen.
 
-[Unreleased]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Resolvena/resolvena-wordpress/releases/tag/v0.1.0

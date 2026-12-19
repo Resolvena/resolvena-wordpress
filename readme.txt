@@ -4,7 +4,7 @@ Tags: live chat, ai chatbot, customer support, woocommerce, persian
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,10 +91,16 @@ Everything it stored on this site is removed: the key, the secret and the settin
 
 == Changelog ==
 
+= 0.1.1 =
+* Coding standards: align the WooCommerce store-failure redirect so the plugin passes WordPress phpcs.
+
 = 0.1.0 =
 * First release: the messenger on every page, one-button connection, signed identity for signed-in users, WooCommerce customer names and one-click store connection.
 
 == Upgrade Notice ==
+
+= 0.1.1 =
+Maintenance release: coding-standards fix. No change to how the messenger or connection works.
 
 = 0.1.0 =
 First release.
