@@ -220,7 +220,7 @@ final class Resolvena_Admin {
 			self::url(
 				array(
 					'resolvena' => 'store-failed',
-					'reason' => rawurlencode( mb_substr( $error, 0, 200 ) ),
+					'reason'    => rawurlencode( mb_substr( $error, 0, 200 ) ),
 				)
 			)
 		);
