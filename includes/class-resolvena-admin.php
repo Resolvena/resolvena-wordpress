@@ -338,7 +338,7 @@ final class Resolvena_Admin {
 								<?php esc_html_e( 'Tell the messenger who is signed in', 'resolvena' ); ?>
 							</label>
 							<p class="description">
-								<?php esc_html_e( 'The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. Their id is signed by this server, so nobody can pretend to be somebody else.', 'resolvena' ); ?>
+								<?php esc_html_e( 'The agent greets a signed-in customer by name and, with WooCommerce connected, can find their orders without asking who they are. This server signs a short-lived JWT (HS256) with the identity secret, which stays in WordPress and never reaches the browser, so nobody can pretend to be somebody else.', 'resolvena' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -370,7 +370,7 @@ final class Resolvena_Admin {
 									<p class="description"><?php esc_html_e( 'Set by RESOLVENA_IDENTITY_SECRET in wp-config.php.', 'resolvena' ); ?></p>
 								<?php else : ?>
 									<input type="password" id="resolvena-secret" class="regular-text code" dir="ltr" name="<?php echo esc_attr( Resolvena_Options::OPTION ); ?>[secret]" value="" placeholder="<?php echo '' !== $settings['secret'] ? esc_attr__( '•••••••• (set — leave blank to keep)', 'resolvena' ) : ''; ?>" autocomplete="new-password" spellcheck="false">
-									<p class="description"><?php esc_html_e( 'Signs the ids of signed-in customers. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own.', 'resolvena' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Signs a short-lived JWT (HS256) for each signed-in customer, on this server. The secret stays in WordPress and is never printed on the page. Made on the Install page of your workspace and shown once; the Connect button brings it over on its own.', 'resolvena' ); ?></p>
 								<?php endif; ?>
 							</td>
 						</tr>
@@ -464,7 +464,7 @@ final class Resolvena_Admin {
 					<li>
 						<?php if ( $proven ) : ?>
 							<span class="resolvena-dot resolvena-dot--on" aria-hidden="true"></span>
-							<?php esc_html_e( 'Signed-in customers are introduced with proof.', 'resolvena' ); ?>
+							<?php esc_html_e( 'Signed-in customers are introduced with a server-signed JWT.', 'resolvena' ); ?>
 						<?php else : ?>
 							<span class="resolvena-dot resolvena-dot--off" aria-hidden="true"></span>
 							<?php esc_html_e( 'No identity secret: signed-in customers are introduced as a claim, and the agent will not look their orders up. Reconnect to fix this.', 'resolvena' ); ?>

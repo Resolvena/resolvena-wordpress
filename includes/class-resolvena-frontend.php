@@ -116,6 +116,15 @@ final class Resolvena_Frontend {
 
 		$user = Resolvena_Identity::current();
 		if ( null !== $user ) {
+			$secret = Resolvena_Options::secret();
+			if ( '' !== $secret ) {
+				$token = Resolvena_Identity::issue_token( $secret, $user );
+				if ( '' !== $token ) {
+					$attributes['data-user-token'] = $token;
+				}
+			}
+			// Unsigned installs, and older loaders that still read `hash`,
+			// keep the JSON blob. The loader prefers `data-user-token`.
 			$attributes['data-user'] = (string) wp_json_encode( $user );
 		}
 
@@ -123,8 +132,8 @@ final class Resolvena_Frontend {
 		 * The data attributes on the messenger tag.
 		 *
 		 * The loader reads `data-key`, `data-locale`, `data-theme`,
-		 * `data-alignment`, `data-horizontal-padding`, `data-vertical-padding`
-		 * and `data-user`.
+		 * `data-alignment`, `data-horizontal-padding`, `data-vertical-padding`,
+		 * `data-user` and `data-user-token`.
 		 *
 		 * @param array<string, string> $attributes Attribute name to value.
 		 */

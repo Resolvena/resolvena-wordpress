@@ -29,7 +29,7 @@ Bump the version in `resolvena.php` (the header and `RESOLVENA_VERSION`) and `re
 - **One plugin.** WooCommerce support lives here, switched on when WooCommerce is present. There is no separate WooCommerce plugin, and nothing here requires WooCommerce.
 - **The plugin carries no UI of the messenger.** It prints one script tag; the messenger is served by Resolvena in its own frame. A change to how the messenger looks belongs in Resolvena, not here.
 - **The loader's names do not change.** `widget.js` installs `window.dastyar24` and posts messages with `source: "dastyar24"`; those predate the Resolvena brand and are a contract with every site that embeds the script.
-- **Secrets stay on the server.** The identity secret signs the user's id in PHP and is never printed, never returned by an endpoint, never put on the page.
+- **Secrets stay on the server.** The identity secret signs a short-lived HS256 JWT (and the legacy user-id HMAC) in PHP and is never printed, never returned by an endpoint, never put on the page.
 - **Everything is prefixed `resolvena_` / `Resolvena_`.** Functions, classes, options, transients, hooks, REST namespace. phpcs enforces it.
 
 ## Reporting a bug
