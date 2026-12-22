@@ -18,7 +18,7 @@ Resolvena puts an AI support messenger in the corner of your site. It answers cu
 
 * Adds the messenger to every public page. Nothing to paste into a theme.
 * Connects your site to your Resolvena workspace with one button — you sign in, choose the workspace, and come back connected. No keys to copy.
-* Introduces signed-in users to the messenger with proof: your server signs the user's id, so the agent greets them by name and nobody can pretend to be somebody else.
+* Introduces signed-in users to the messenger with proof: your server signs a short-lived JWT (HS256) with the identity secret, which stays in WordPress and never reaches the browser. The agent greets them by name and nobody can pretend to be somebody else. The older HMAC of the user id is still sent for loaders that have not switched yet.
 * Follows your site's language (Persian or English), colours and corner, or the ones you choose.
 
 **With WooCommerce**
@@ -29,7 +29,7 @@ Resolvena puts an AI support messenger in the corner of your site. It answers cu
 **For developers**
 
 * `resolvena_should_load` — keep the messenger off some pages.
-* `resolvena_user` — change or veto what the messenger is told about the signed-in user (the id is signed after your filter runs).
+* `resolvena_user` — change or veto what the messenger is told about the signed-in user (the id is signed after your filter runs). May include `phone`, `plan` and a flat `attributes` map; those fields ride inside the JWT when a secret is set.
 * `resolvena_tag_attributes` — the data attributes on the tag.
 * `RESOLVENA_KEY`, `RESOLVENA_IDENTITY_SECRET` and `RESOLVENA_ORIGIN` in `wp-config.php` pin the settings for a staging site.
 
@@ -39,7 +39,7 @@ Source and issues: [github.com/Resolvena/resolvena-wordpress](https://github.com
 
 This plugin connects your site to **resolvena**, a hosted customer-support service at [resolvena.com](https://resolvena.com). You need a Resolvena workspace to use it.
 
-Once connected, every public page loads `https://resolvena.com/widget.js`, which opens the messenger in a frame served by Resolvena. The messenger sends Resolvena the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — the signed-in user's id, name and email. With the store connected, Resolvena reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it.
+Once connected, every public page loads `https://resolvena.com/widget.js`, which opens the messenger in a frame served by Resolvena. The messenger sends Resolvena the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — a server-signed JWT (or, without a secret, the signed-in user's id, name and email as an unsigned claim). With the store connected, Resolvena reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it.
 
 Nothing is sent before the site is connected. [Terms of service](https://resolvena.com/terms) · [Privacy policy](https://resolvena.com/privacy)
 
@@ -68,7 +68,7 @@ No. It adds one small script tag, loaded `async` at the end of the page, and the
 
 = What does "with proof" mean for signed-in users? =
 
-Your server signs the user's id with a secret only it and Resolvena hold. Resolvena checks the signature before trusting the name and email, so a visitor cannot edit the page and claim to be another customer. Without the secret the details are still sent, marked as a claim.
+Your server signs a short-lived JWT (HS256) with a secret only it and Resolvena hold. The secret stays in WordPress; it is never printed on the page, never returned by an endpoint, and never put in browser code. Resolvena checks the signature before trusting the name, email and other claims inside the token, so a visitor cannot edit the page and claim to be another customer. The plugin still attaches the legacy HMAC of the user id for older loaders. Without the secret the details are still sent as unsigned `data-user`, marked as a claim.
 
 = Can I hide the messenger on some pages? =
 
@@ -90,6 +90,9 @@ Everything it stored on this site is removed: the key, the secret and the settin
 4. The messenger on a WooCommerce store, in Persian.
 
 == Changelog ==
+
+= Unreleased =
+* Signed-in users are introduced with a server-signed JWT (HS256) by default. The identity secret stays in WordPress. The legacy HMAC of the user id is still sent so older loaders keep working.
 
 = 0.1.1 =
 * Coding standards: align the WooCommerce store-failure redirect so the plugin passes WordPress phpcs.
