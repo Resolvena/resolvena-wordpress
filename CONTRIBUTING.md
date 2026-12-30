@@ -12,7 +12,7 @@ Thanks for looking. This repo holds the Resolvena WordPress plugin — the messe
 - `composer lint` — WordPress coding standards and PHP 7.4+ compatibility. `composer lint:fix` fixes what it can.
 - `composer analyse` — phpstan at level 6 with the WordPress and WooCommerce stubs. New code needs its parameters and return values documented; that is what makes the analysis worth running.
 - `composer test` — the integration tests in `tests/`, run inside a real WordPress against a throwaway MySQL database (`tests/wp-tests-config.php` reads `WP_TESTS_DB_*` from the environment). The README shows how to run them in the Docker setup.
-- Strings: everything a person sees goes through `__()` with the `resolvena` domain. After changing one, regenerate `languages/resolvena.pot` (`wp i18n make-pot . languages/resolvena.pot`), update `languages/resolvena-fa_IR.po`, and rebuild the `.mo` (`wp i18n make-mo languages`). Persian copy is reviewed by a native speaker before release; write the English first.
+- Strings: everything a person sees goes through `__()` with the `resolvena` domain. After changing one, regenerate `languages/resolvena.pot` (`wp i18n make-pot . languages/resolvena.pot`). The zip does not ship `.po` or `.mo` files: WordPress.org language packs, from translate.wordpress.org, are what a site installs. Keep the `.pot` in the repository so translators have a template. Persian copy is reviewed by a native speaker before release; write the English first.
 
 ## What a change needs
 

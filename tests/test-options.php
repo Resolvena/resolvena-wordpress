@@ -185,4 +185,20 @@ class Test_Options extends WP_UnitTestCase {
 		$this->assertSame( '', $clean['origin'] );
 		$this->assertNotEmpty( get_settings_errors( Resolvena_Options::OPTION ) );
 	}
+
+	public function test_sanitize_unslashes_posted_choices() {
+		$clean = Resolvena_Options::sanitize(
+			array(
+				'locale'    => 'fa',
+				'theme'     => 'dark',
+				'alignment' => 'left',
+				'key'       => self::KEY,
+			)
+		);
+
+		$this->assertSame( 'fa', $clean['locale'] );
+		$this->assertSame( 'dark', $clean['theme'] );
+		$this->assertSame( 'left', $clean['alignment'] );
+		$this->assertSame( self::KEY, $clean['key'] );
+	}
 }

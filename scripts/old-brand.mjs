@@ -55,6 +55,14 @@ export function adjust(path, text) {
   if (path === ".github/workflows/ci.yml") {
     return text.replace("\n      - name: Brand check\n        run: node scripts/check-brand.mjs\n", "");
   }
+  // The directory listing and the Plugins screen use the titled name.
+  // Prose elsewhere still lower-cases the brand, as this copy always has.
+  if (path === "resolvena.php") {
+    text = text.replace(/Plugin Name:\s+goya24/, "Plugin Name:       Goya24");
+  }
+  if (path === "readme.txt") {
+    text = text.replace(/^=== goya24 ===/m, "=== Goya24 ===");
+  }
   // Persian writes the old brand's name in Persian script.
   if (/\.po$/.test(path)) {
     return text

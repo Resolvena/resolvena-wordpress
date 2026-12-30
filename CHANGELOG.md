@@ -4,6 +4,19 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-30
+
+### Fixed
+
+- Every handler that reads a request, saves settings, or runs an `admin-post` action checks a nonce (or, for `POST /resolvena/v1/connect`, the one-time connection state) and, where a signed-in user is involved, `current_user_can( 'manage_options' )`. Input is unslashed and sanitized.
+- The WooCommerce store-authorization return now carries a nonce, so a forged `success=1` cannot mark the store connected.
+- Bundled `languages/*-fa_IR.po` and `.mo` files are left out of the zip. WordPress.org language packs supply translations. The `.pot` template stays in the repository for translators and is not required in the zip.
+- `load_plugin_textdomain()` is gone. The plugin requires WordPress 6.3, and WordPress has loaded directory translations on its own since 4.6.
+
+### Changed
+
+- The readme short description and opening lines say this is the official Resolvena connector, that the messenger speaks Persian and English, and that a WooCommerce order's status changes only after a teammate approves.
+
 ## [0.2.0] — 2026-12-22
 
 ### Changed
@@ -28,6 +41,7 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 - `GET /wp-json/resolvena/v1/status` for resolvena's install check.
 - Persian translation of the settings screen.
 
-[Unreleased]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Resolvena/resolvena-wordpress/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Resolvena/resolvena-wordpress/releases/tag/v0.1.0

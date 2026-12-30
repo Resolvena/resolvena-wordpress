@@ -92,4 +92,3 @@ jobs:
         uses: WordPress/plugin-check-action@v1
         with:
           build-dir: build/resolvena
-          exclude-directories: languages
