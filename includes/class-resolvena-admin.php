@@ -82,6 +82,7 @@ final class Resolvena_Admin {
 				'type'              => 'array',
 				'sanitize_callback' => array( 'Resolvena_Options', 'sanitize' ),
 				'show_in_rest'      => false,
+				'capability'        => self::CAP,
 			)
 		);
 	}
@@ -161,10 +162,19 @@ final class Resolvena_Admin {
 		$this->guard( 'resolvena_connect_store' );
 		if ( ! Resolvena_WooCommerce::can_connect_store() ) {
 			wp_safe_redirect( self::url( array( 'resolvena' => 'store-needs-connection' ) ) );
-			exit;
+			$this->stop();
 		}
-		wp_safe_redirect( Resolvena_WooCommerce::authorize_url( self::url( array( 'resolvena' => 'store' ) ) ) );
-		exit;
+		// wp_nonce_url() runs esc_html(), which turns & into &amp;. That is
+		// right in an href, and wrong in the return_url WooCommerce is given:
+		// the browser would come back with amp;_wpnonce and the nonce check
+		// would fail. Build the query with add_query_arg instead.
+		$return = add_query_arg(
+			'_wpnonce',
+			wp_create_nonce( 'resolvena_store_returned' ),
+			self::url( array( 'resolvena' => 'store' ) )
+		);
+		wp_safe_redirect( Resolvena_WooCommerce::authorize_url( $return ) );
+		$this->stop();
 	}
 
 	/**
@@ -176,7 +186,7 @@ final class Resolvena_Admin {
 		$this->guard( 'resolvena_disconnect' );
 		Resolvena_Options::disconnect();
 		wp_safe_redirect( self::url( array( 'resolvena' => 'disconnected' ) ) );
-		exit;
+		$this->stop();
 	}
 
 	/**
@@ -187,8 +197,9 @@ final class Resolvena_Admin {
 	public function dismiss_notice() {
 		$this->guard( 'resolvena_dismiss_notice' );
 		update_user_meta( get_current_user_id(), self::DISMISSED_META, 1 );
-		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
-		exit;
+		$referer = wp_get_referer();
+		wp_safe_redirect( $referer ? $referer : admin_url() );
+		$this->stop();
 	}
 
 	/**
@@ -201,20 +212,24 @@ final class Resolvena_Admin {
 	 * @return void
 	 */
 	public function store_returned() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a redirect from WooCommerce carries no nonce; all it can do is set a timestamp.
-		if ( ! isset( $_GET['page'], $_GET['resolvena'] ) || self::PAGE !== $_GET['page'] || 'store' !== $_GET['resolvena'] ) {
+		$page = $this->query_key( 'page' );
+		$flag = $this->query_key( 'resolvena' );
+		if ( self::PAGE !== $page || 'store' !== $flag ) {
 			return;
 		}
 		if ( ! current_user_can( self::CAP ) ) {
 			return;
 		}
-		$success = isset( $_GET['success'] ) ? sanitize_text_field( wp_unslash( $_GET['success'] ) ) : '';
-		$error   = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
-		// phpcs:enable
+		$nonce = $this->query_text( '_wpnonce' );
+		if ( ! wp_verify_nonce( $nonce, 'resolvena_store_returned' ) ) {
+			return;
+		}
+		$success = $this->query_text( 'success' );
+		$error   = $this->query_text( 'error' );
 		if ( '1' === $success ) {
 			Resolvena_Options::update( array( 'store_connected_at' => gmdate( 'c' ) ) );
 			wp_safe_redirect( self::url( array( 'resolvena' => 'store-connected' ) ) );
-			exit;
+			$this->stop();
 		}
 		wp_safe_redirect(
 			self::url(
@@ -224,7 +239,7 @@ final class Resolvena_Admin {
 				)
 			)
 		);
-		exit;
+		$this->stop();
 	}
 
 	/**
@@ -262,7 +277,46 @@ final class Resolvena_Admin {
 			}
 		);
 		wp_safe_redirect( $url );
+		$this->stop();
+	}
+
+	/**
+	 * End the request after a redirect. Tests define DIR_TESTDATA, so they
+	 * can assert what the handler did without the process exiting.
+	 *
+	 * @return void
+	 */
+	private function stop() {
+		if ( defined( 'DIR_TESTDATA' ) ) {
+			return;
+		}
 		exit;
+	}
+
+	/**
+	 * A query-string key, unslashed and sanitized.
+	 *
+	 * @param string $name Parameter name.
+	 * @return string Empty when the parameter is absent or not a string.
+	 */
+	private function query_key( $name ) {
+		if ( ! isset( $_GET[ $name ] ) || ! is_string( $_GET[ $name ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- callers check the nonce when the read changes state.
+			return '';
+		}
+		return sanitize_key( wp_unslash( $_GET[ $name ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on this line; nonce is the caller's job.
+	}
+
+	/**
+	 * A query-string value, unslashed and sanitized as text.
+	 *
+	 * @param string $name Parameter name.
+	 * @return string Empty when the parameter is absent or not a string.
+	 */
+	private function query_text( $name ) {
+		if ( ! isset( $_GET[ $name ] ) || ! is_string( $_GET[ $name ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- callers check the nonce when the read changes state.
+			return '';
+		}
+		return sanitize_text_field( wp_unslash( $_GET[ $name ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on this line; nonce is the caller's job.
 	}
 
 	/**
@@ -580,10 +634,9 @@ final class Resolvena_Admin {
 	 * @return void
 	 */
 	private function flash() {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reading which notice to show; nothing changes.
-		$what   = isset( $_GET['resolvena'] ) ? sanitize_key( $_GET['resolvena'] ) : '';
-		$reason = isset( $_GET['reason'] ) ? sanitize_text_field( wp_unslash( $_GET['reason'] ) ) : '';
-		// phpcs:enable
+		// Display only: which notice to show. Nothing is written.
+		$what   = $this->query_key( 'resolvena' );
+		$reason = $this->query_text( 'reason' );
 		if ( '' === $what ) {
 			return;
 		}

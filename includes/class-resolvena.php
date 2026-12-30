@@ -67,24 +67,12 @@ final class Resolvena {
 	private function __construct() {
 		register_activation_hook( RESOLVENA_FILE, array( __CLASS__, 'activate' ) );
 
-		add_action( 'init', array( $this, 'load_textdomain' ) );
-
 		$this->frontend    = new Resolvena_Frontend();
 		$this->connect     = new Resolvena_Connect();
 		$this->woocommerce = new Resolvena_WooCommerce();
 		if ( is_admin() ) {
 			$this->admin = new Resolvena_Admin();
 		}
-	}
-
-	/**
-	 * Translations. WordPress.org's language packs load on their own; the
-	 * bundled Persian is for a site that installed the zip by hand.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain( 'resolvena', false, dirname( plugin_basename( RESOLVENA_FILE ) ) . '/languages' );
 	}
 
 	/**

@@ -4,15 +4,17 @@ Tags: live chat, ai chatbot, customer support, woocommerce, persian
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI customer support in Persian and English. Answers from your own content, hands off to your team, and finds a WooCommerce customer's order.
+Official Resolvena connector. Persian and English support; WooCommerce order status changes only after a teammate approves.
 
 == Description ==
 
-Resolvena puts an AI support messenger in the corner of your site. It answers customers from what your site and documents already say, in Persian and English, and hands the conversation to a person on your team when it should — with the customer's email captured first, so nobody waits at a closed page.
+Resolvena is the official WordPress connector for the Resolvena hosted customer-support service. The messenger answers in Persian and English. With WooCommerce connected, it can change an order's status only after a teammate in your Resolvena workspace approves.
+
+It puts that messenger in the corner of your site. It answers customers from what your site and documents already say, and hands the conversation to a person on your team when it should — with the customer's email captured first, so nobody waits at a closed page.
 
 **What this plugin does**
 
@@ -37,9 +39,9 @@ Source and issues: [github.com/Resolvena/resolvena-wordpress](https://github.com
 
 = External service =
 
-This plugin connects your site to **resolvena**, a hosted customer-support service at [resolvena.com](https://resolvena.com). You need a Resolvena workspace to use it.
+This plugin connects your site to **resolvena**, a hosted customer-support service at [resolvena.com](https://resolvena.com). You need a Resolvena workspace to use it. The plugin is the official connector for that service; the agent, its knowledge and your team live there.
 
-Once connected, every public page loads `https://resolvena.com/widget.js`, which opens the messenger in a frame served by Resolvena. The messenger sends Resolvena the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — a server-signed JWT (or, without a secret, the signed-in user's id, name and email as an unsigned claim). With the store connected, Resolvena reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it.
+Once connected, every public page loads `https://resolvena.com/widget.js`, which opens the messenger in a frame served by Resolvena. The messenger sends Resolvena the visitor's messages, the path and title of the page they are on, and — if "Tell the messenger who is signed in" is on — a server-signed JWT (or, without a secret, the signed-in user's id, name and email as an unsigned claim). With the store connected, Resolvena reads orders, products and customers through WooCommerce's REST API using keys WooCommerce issued to it. Changing an order's status happens only after a teammate approves it in the workspace.
 
 Nothing is sent before the site is connected. [Terms of service](https://resolvena.com/terms) · [Privacy policy](https://resolvena.com/privacy)
 
@@ -91,6 +93,11 @@ Everything it stored on this site is removed: the key, the secret and the settin
 
 == Changelog ==
 
+= 0.2.1 =
+* WordPress.org review: nonce and capability checks on every settings and connection handler, bundled translations removed from the zip, and `load_plugin_textdomain()` dropped now that the plugin requires WordPress 6.3.
+* The WooCommerce store return URL is no longer HTML-escaped, and connecting the store records the connection time again.
+* The short description names the official Resolvena connector, Persian and English, and WooCommerce order-status changes that wait for a teammate's approval.
+
 = 0.2.0 =
 * Signed-in users are introduced with a server-signed JWT (HS256) by default. The identity secret stays in WordPress. The legacy HMAC of the user id is still sent so older loaders keep working.
 * Coding standards: align the WooCommerce store-failure redirect so the plugin passes WordPress phpcs.
@@ -100,6 +107,9 @@ Everything it stored on this site is removed: the key, the secret and the settin
 * First release: the messenger on every page, one-button connection, signed identity for signed-in users, WooCommerce customer names and one-click store connection.
 
 == Upgrade Notice ==
+
+= 0.2.1 =
+Review fixes: safer settings and connection handlers, and translations now come from WordPress.org language packs.
 
 = 0.2.0 =
 Signed-in users are introduced with a server-signed JWT (HS256). The identity secret stays in WordPress. Older loaders still receive the legacy HMAC of the user id.
