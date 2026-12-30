@@ -198,6 +198,20 @@ class Test_Admin extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_store_return_url_is_not_html_escaped() {
+		$url = add_query_arg(
+			'_wpnonce',
+			wp_create_nonce( 'resolvena_store_returned' ),
+			Resolvena_Admin::url( array( 'resolvena' => 'store' ) )
+		);
+		$this->assertStringNotContainsString( '&amp;', $url );
+		$this->assertStringContainsString( '_wpnonce=', $url );
+		$this->assertStringContainsString( 'resolvena=store', $url );
+
+		$escaped = wp_nonce_url( Resolvena_Admin::url( array( 'resolvena' => 'store' ) ), 'resolvena_store_returned' );
+		$this->assertStringContainsString( '&amp;', $escaped, 'wp_nonce_url is for hrefs; the WooCommerce return_url must not use it' );
+	}
+
 	public function test_store_returned_needs_capability_and_the_nonce_from_the_button() {
 		$this->silence_redirects();
 		$_GET['page']      = Resolvena_Admin::PAGE;

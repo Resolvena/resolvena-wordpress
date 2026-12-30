@@ -95,6 +95,7 @@ Everything it stored on this site is removed: the key, the secret and the settin
 
 = 0.2.1 =
 * WordPress.org review: nonce and capability checks on every settings and connection handler, bundled translations removed from the zip, and `load_plugin_textdomain()` dropped now that the plugin requires WordPress 6.3.
+* The WooCommerce store return URL is no longer HTML-escaped, and connecting the store records the connection time again.
 * The short description names the official Resolvena connector, Persian and English, and WooCommerce order-status changes that wait for a teammate's approval.
 
 = 0.2.0 =

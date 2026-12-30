@@ -164,7 +164,15 @@ final class Resolvena_Admin {
 			wp_safe_redirect( self::url( array( 'resolvena' => 'store-needs-connection' ) ) );
 			$this->stop();
 		}
-		$return = wp_nonce_url( self::url( array( 'resolvena' => 'store' ) ), 'resolvena_store_returned' );
+		// wp_nonce_url() runs esc_html(), which turns & into &amp;. That is
+		// right in an href, and wrong in the return_url WooCommerce is given:
+		// the browser would come back with amp;_wpnonce and the nonce check
+		// would fail. Build the query with add_query_arg instead.
+		$return = add_query_arg(
+			'_wpnonce',
+			wp_create_nonce( 'resolvena_store_returned' ),
+			self::url( array( 'resolvena' => 'store' ) )
+		);
 		wp_safe_redirect( Resolvena_WooCommerce::authorize_url( $return ) );
 		$this->stop();
 	}

@@ -293,6 +293,16 @@ final class Resolvena_Options {
 		if ( ! empty( $input['_form'] ) ) {
 			$identify          = isset( $input['identify'] ) ? wp_unslash( $input['identify'] ) : '';
 			$clean['identify'] = ! empty( $identify );
+		} else {
+			// Internal writes — the connect callback, the store return, disconnect —
+			// pass the whole option and no form marker. register_setting() runs
+			// this sanitizer on every update_option(), including those writes,
+			// and admin_init is when the store return records its timestamp.
+			foreach ( array( 'workspace_id', 'workspace_name', 'connected_at', 'store_connected_at' ) as $field ) {
+				if ( isset( $input[ $field ] ) && is_string( $input[ $field ] ) ) {
+					$clean[ $field ] = sanitize_text_field( wp_unslash( $input[ $field ] ) );
+				}
+			}
 		}
 
 		return $clean;

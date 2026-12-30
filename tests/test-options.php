@@ -186,6 +186,48 @@ class Test_Options extends WP_UnitTestCase {
 		$this->assertNotEmpty( get_settings_errors( Resolvena_Options::OPTION ) );
 	}
 
+	public function test_sanitize_accepts_connection_fields_only_from_an_internal_write() {
+		Resolvena_Options::update(
+			array(
+				'workspace_name'     => 'Old shop',
+				'connected_at'       => '2026-09-12T00:00:00+00:00',
+				'store_connected_at' => '',
+			)
+		);
+
+		$internal = Resolvena_Options::sanitize(
+			array(
+				'workspace_id'       => 'ws-1',
+				'workspace_name'     => 'New shop',
+				'connected_at'       => '2026-12-30T00:00:00+00:00',
+				'store_connected_at' => '2026-12-30T01:00:00+00:00',
+			)
+		);
+		$this->assertSame( 'ws-1', $internal['workspace_id'] );
+		$this->assertSame( 'New shop', $internal['workspace_name'] );
+		$this->assertSame( '2026-12-30T00:00:00+00:00', $internal['connected_at'] );
+		$this->assertSame( '2026-12-30T01:00:00+00:00', $internal['store_connected_at'] );
+
+		$form = Resolvena_Options::sanitize(
+			array(
+				'_form'              => '1',
+				'workspace_name'     => 'Hacked',
+				'store_connected_at' => '2026-12-30T02:00:00+00:00',
+			)
+		);
+		$this->assertSame( 'Old shop', $form['workspace_name'], 'the settings form cannot rewrite connection metadata' );
+		$this->assertSame( '', $form['store_connected_at'] );
+	}
+
+	public function test_registered_setting_does_not_drop_an_internal_store_timestamp() {
+		$admin = new Resolvena_Admin();
+		$admin->register();
+
+		Resolvena_Options::update( array( 'store_connected_at' => '2026-12-30T01:00:00+00:00' ) );
+
+		$this->assertSame( '2026-12-30T01:00:00+00:00', Resolvena_Options::get( 'store_connected_at' ) );
+	}
+
 	public function test_sanitize_unslashes_posted_choices() {
 		$clean = Resolvena_Options::sanitize(
 			array(

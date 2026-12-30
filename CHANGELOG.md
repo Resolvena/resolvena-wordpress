@@ -9,7 +9,8 @@ All notable changes to the Resolvena WordPress plugin. The format follows [Keep 
 ### Fixed
 
 - Every handler that reads a request, saves settings, or runs an `admin-post` action checks a nonce (or, for `POST /resolvena/v1/connect`, the one-time connection state) and, where a signed-in user is involved, `current_user_can( 'manage_options' )`. Input is unslashed and sanitized.
-- The WooCommerce store-authorization return now carries a nonce, so a forged `success=1` cannot mark the store connected.
+- The WooCommerce store-authorization return now carries a nonce, so a forged `success=1` cannot mark the store connected. The return URL is built with `add_query_arg`, not `wp_nonce_url()`, so WooCommerce is not given an HTML-escaped `&amp;` query string.
+- Internal option writes (connect, store return, disconnect) keep workspace name, connected-at and store-connected-at. The settings sanitizer was dropping those fields whenever `update_option()` ran after the setting was registered, which is every admin request.
 - Bundled `languages/*-fa_IR.po` and `.mo` files are left out of the zip. WordPress.org language packs supply translations. The `.pot` template stays in the repository for translators and is not required in the zip.
 - `load_plugin_textdomain()` is gone. The plugin requires WordPress 6.3, and WordPress has loaded directory translations on its own since 4.6.
 
